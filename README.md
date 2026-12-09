@@ -1,37 +1,36 @@
 # Naval Command — Three.js PvE Fleet Sandbox
 
-A browser-playable Three.js naval-combat prototype. The standalone game is served directly from `index.html` and uses Three.js modules from jsDelivr CDN; no local build step is required to play or host the prototype.
+A modular TypeScript and Three.js browser game prototype. Built with Vite and deployed as a static site through GitHub Pages.
 
-> This is a playable systems prototype, not a finished commercial naval game. Ships, islands, sky and effects are procedural stand-ins. The current browser build is a compact playable implementation; the deeper modular architecture and production-grade simulation remain future engineering work.
-
-## Play locally
-Open `index.html` through a local static server (ES modules generally require HTTP):
+## Run locally
+Requires Node.js 20.19+ or 22.12+.
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev
 ```
 
-Then visit `http://localhost:8000`.
+Build and type-check with `npm run build`.
 
 ## Controls
-- W/S: throttle; A/D: rudder
-- Tab: switch selected friendly ship
-- 1/2/3: Line Ahead / Echelon / Broadside Line
-- F or Space: main battery; G: homing torpedo
-- Click the ocean: set a fleet waypoint
-- Use the panels for ship selection, weather and formation spacing
+- **W / S** — throttle forward / reverse
+- **A / D** — rudder
+- **Tab** — select next friendly ship
+- **1 / 2 / 3** — line ahead, echelon, line abreast
+- **F / Space** — main battery
+- **G** — torpedo
+- **Click the ocean** — issue a fleet waypoint
 
-## Current prototype features
-- Y-up Three.js scene, procedural ocean surface and six Gerstner-style wave bands
-- Storm and sea-state controls that affect waves, visibility and lighting
-- Three friendly vessels with formation steering and direct helm control
-- Two hostile AI vessels that approach and engage the fleet
-- Main-battery projectiles, homing torpedoes and hull damage
-- Vessel status, speed, flooding and capsize readouts
-- ACES tone mapping, bloom and SMAA post-processing
+## Systems
+- `OceanEnvironment`: six Gerstner-style wave bands, CPU surface sampling, sea-state and storm controls.
+- `WarshipPhysicsController`: 12 buoyancy sampling nodes, acceleration, drag, roll, flooding and sinking.
+- `FleetCommandSystem`: ship selection, formations, waypoint steering and hostile AI.
+- `NavalCollisionSystem`: hull contact resolution, impulses and collision damage.
+- `Warship`: procedural destroyer construction and damage state.
+- `ScenePostProcessing`: ACES tone mapping and scene presentation.
 
-## Engineering scope
-This is a game-oriented approximation, not validated naval architecture software. The current implementation is a compact browser prototype. Production next steps include splitting the runtime into the proposed decoupled systems (OceanEnvironment, WarshipPhysicsController, FleetCommandSystem, NavalCollisionSystem and ScenePostProcessing), authored GLTF ship assets, calibrated hull coefficients, a spatial collision broadphase, dedicated armour/weapon systems, mobile performance tiers and deterministic networking.
+## Scope
+This is an extensible gameplay prototype, not a validated naval engineering simulator. Ship models and island geometry are procedural stand-ins. Further production work should add authored GLTF assets, detailed compartment simulation, weapons and armour modelling, particle wakes/spray, GPU ocean shading, quality settings and automated browser tests.
 
 World up is +Y; ship forward is local +Z. Distances are meters and time is seconds.
 
