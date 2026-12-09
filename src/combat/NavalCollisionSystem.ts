@@ -1,0 +1,5 @@
+import type { ShipState } from '../core/types';
+import { applyDamage } from '../entities/Warship';
+export class NavalCollisionSystem {
+  update(ships:ShipState[]):void{for(let i=0;i<ships.length;i++)for(let j=i+1;j<ships.length;j++){const a=ships[i],b=ships[j];if(a.sinking||b.sinking)continue;const delta=b.position.clone().sub(a.position);const distance=delta.length(),minimum=a.radius+b.radius;if(distance>0&&distance<minimum){const normal=delta.normalize(),overlap=minimum-distance;a.position.addScaledVector(normal,-overlap*.5);b.position.addScaledVector(normal,overlap*.5);const relative=b.velocity.clone().sub(a.velocity).dot(normal);if(relative<0){const impulse=-relative*.55;a.velocity.addScaledVector(normal,-impulse);b.velocity.addScaledVector(normal,impulse);const damage=Math.min(18,Math.abs(relative)*.35);applyDamage(a,damage);applyDamage(b,damage);}}}}
+}
