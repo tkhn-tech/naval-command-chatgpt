@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Formation, ShipState } from '../core/types';
+function dampAngle(current:number,target:number,lambda:number,dt:number):number{const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+delta*(1-Math.exp(-lambda*dt));}
 export class FleetCommandSystem {
   formation:Formation='line';spacing=55;waypoint:THREE.Vector3|null=null;selectedIndex=0;
   constructor(readonly friendly:ShipState[],readonly enemies:ShipState[]){}
@@ -9,7 +10,7 @@ export class FleetCommandSystem {
   update(dt:number):void{
     const lead=this.friendly[0];if(!lead)return;
     for(let i=0;i<this.friendly.length;i++){const ship=this.friendly[i];if(ship.sinking)continue;
-      if(i===this.selectedIndex&&this.waypoint){const dx=this.waypoint.x-ship.position.x,dz=this.waypoint.z-ship.position.z;const desired=Math.atan2(dx,dz);ship.heading=THREE.MathUtils.dampAngle(ship.heading,desired,1.1,dt);if(Math.hypot(dx,dz)>12)ship.throttle=THREE.MathUtils.damp(ship.throttle,.58,.5,dt);else{ship.throttle=0;this.waypoint=null;}continue;}
+      if(i===this.selectedIndex&&this.waypoint){const dx=this.waypoint.x-ship.position.x,dz=this.waypoint.z-ship.position.z;const desired=Math.atan2(dx,dz);ship.heading=dampAngle(ship.heading,desired,1.1,dt);if(Math.hypot(dx,dz)>12)ship.throttle=THREE.MathUtils.damp(ship.throttle,.58,.5,dt);else{ship.throttle=0;this.waypoint=null;}continue;}
       if(i===0)continue;
       const side=this.formation==='echelon'?-i*this.spacing:this.formation==='line abreast'?(i===1?-1:1)*this.spacing:0;
       const back=this.formation==='line'? -i*this.spacing:this.formation==='echelon'?-i*this.spacing:-8;
